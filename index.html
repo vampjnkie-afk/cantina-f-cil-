@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CantinaFácil | Cardápio Escolar</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f8f7f4;
+            color: #292929;
+        }
+
+        /* CABEÇALHO */
+        header {
+            background: #ffffff;
+            padding: 18px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e9e9e9;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #e87d22;
+        }
+
+        .cart-button {
+            border: none;
+            background: #292929;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-button:hover {
+            background: #e87d22;
+        }
+
+        /* HERO */
+        .hero {
+            padding: 55px 7% 35px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #777;
+            font-size: 17px;
+        }
+
+        /* BUSCA */
+        .search-area {
+            width: 86%;
+            max-width: 850px;
+            margin: 10px auto 30px;
+        }
+
+        .search-area input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            font-size: 16px;
+            outline: none;
+            background: white;
+        }
+
+        .search-area input:focus {
+            border-color: #e87d22;
+        }
+
+        /* CATEGORIAS */
+        .categories {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        .category {
+            border: none;
+            background: white;
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            border: 1px solid #e5e5e5;
+        }
+
+        .category.active,
+        .category:hover {
+            background: #e87d22;
+            color: white;
+            border-color: #e87d22;
+        }
+
+        /* CARDÁPIO */
+        .menu {
+            width: 86%;
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+            padding-bottom: 70px;
+        }
+
+        .product {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #eeeeee;
+            transition: 0.2s;
+        }
+
+        .product:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .product-image {
+            height: 150px;
+            background: #f1ede7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 65px;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .product-info h3 {
+            margin-bottom: 7px;
+        }
+
+        .description {
+            color: #777;
+            font-size: 14px;
+            min-height: 38px;
+        }
+
+        .bottom-card {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .add-button {
+            border: none;
+            background: #e87d22;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .add-button:hover {
+            background: #c96312;
+        }
+
+        /* CARRINHO */
+        .cart {
+            position: fixed;
+            right: -420px;
+            top: 0;
+            width: 390px;
+            max-width: 90%;
+            height: 100vh;
+            background: white;
+            z-index: 200;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.15);
+            padding: 25px;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-cart {
+            border: none;
+            background: #eee;
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        #cart-items {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #eee;
+            padding: 14px 0;
+        }
+
+        .cart-item-top {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .quantity button {
+            border: none;
+            background: #eee;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .finish-button {
+            width: 100%;
+            border: none;
+            background: #292929;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .finish-button:hover {
+            background: #e87d22;
+        }
+
+        .empty {
+            color: #888;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        /* RODAPÉ */
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #292929;
+            color: white;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 600px) {
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .cart {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            header {
+                padding: 15px 5%;
+            }
+
+            .menu {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        🍎 Cantina<span>Fácil</span>
+    </div>
+
+    <button class="cart-button" onclick="openCart()">
+        🛒 Carrinho (<span id="cart-count">0</span>)
+    </button>
+</header>
+
+
+<section class="hero">
+
+    <h1>Cardápio da Cantina</h1>
+
+    <p>
+        Escolha seus favoritos e monte seu pedido.
+    </p>
+
+</section>
+
+
+<div class="search-area">
+    <input
+        type="text"
+        id="search"
+        placeholder="🔎 Procurar produto..."
+        oninput="searchProducts()"
+    >
+</div>
+
+
+<div class="categories">
+
+    <button class="category active" onclick="filterCategory('todos', this)">
+        Todos
+    </button>
+
+    <button class="category" onclick="filterCategory('lanches', this)">
+        🥪 Lanches
+    </button>
+
+    <button class="category" onclick="filterCategory('bebidas', this)">
+        🥤 Bebidas
+    </button>
+
+    <button class="category" onclick="filterCategory('doces', this)">
+        🍫 Doces
+    </button>
+
+</div>
+
+
+<main class="menu" id="menu">
+
+    <div class="product"
+         data-category="lanches"
+         data-name="Pão de Queijo">
+
+        <div class="product-image">
+            🧀
+        </div>
+
+        <div class="product-info">
+
+            <h3>Pão de Queijo</h3>
+
+            <p class="description">
+                Pão de queijo quentinho e delicioso.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 3,50
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Pão de Queijo', 3.50)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="product"
+         data-category="lanches"
+         data-name="Misto Quente">
+
+        <div class="product-image">
+            🥪
+        </div>
+
+        <div class="product-info">
+
+            <h3>Misto Quente</h3>
+
+            <p class="description">
+                Pão, queijo e presunto.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 6,00
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Misto Quente', 6.00)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="product"
+         data-category="lanches"
+         data-name="Coxinha">
+
+        <div class="product-image">
+            🍗
+        </div>
+
+        <div class="product-info">
+
+            <h3>Coxinha</h3>
+
+            <p class="description">
+                Coxinha de frango.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 5,00
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Coxinha', 5.00)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="product"
+         data-category="bebidas"
+         data-name="Suco Natural">
+
+        <div class="product-image">
+            🧃
+        </div>
+
+        <div class="product-info">
+
+            <h3>Suco Natural</h3>
+
+            <p class="description">
+                Suco natural de frutas.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 4,00
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Suco Natural', 4.00)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="product"
+         data-category="bebidas"
+         data-name="Água">
+
+        <div class="product-image">
+            💧
+        </div>
+
+        <div class="product-info">
+
+            <h3>Água</h3>
+
+            <p class="description">
+                Água mineral.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 2,00
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Água', 2.00)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="product"
+         data-category="doces"
+         data-name="Chocolate">
+
+        <div class="product-image">
+            🍫
+        </div>
+
+        <div class="product-info">
+
+            <h3>Chocolate</h3>
+
+            <p class="description">
+                Barra de chocolate.
+            </p>
+
+            <div class="bottom-card">
+
+                <span class="price">
+                    R$ 4,50
+                </span>
+
+                <button
+                    class="add-button"
+                    onclick="addToCart('Chocolate', 4.50)">
+                    +
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+
+<!-- CARRINHO -->
+
+<aside class="cart" id="cart">
+
+    <div class="cart-header">
+
+        <h2>🛒 Seu pedido</h2>
+
+        <button
+            class="close-cart"
+            onclick="closeCart()">
+            ✕
+        </button>
+
+    </div>
+
+
+    <div id="cart-items">
+
+        <p class="empty">
+            Seu carrinho está vazio.
+        </p>
+
+    </div>
+
+
+    <div class="cart-footer">
+
+        <div class="total">
+
+            <span>Total</span>
+
+            <span>
+                R$ <span id="total">0,00</span>
+            </span>
+
+        </div>
+
+        <button
+            class="finish-button"
+            onclick="finishOrder()">
+            Finalizar pedido
+        </button>
+
+    </div>
+
+</aside>
+
+
+<footer>
+    CantinaFácil © 2026 • Sistema de Cantina Escolar
+</footer>
+
+
+<script>
+
+    let cart = [];
+
+
+    /* ADICIONAR AO CARRINHO */
+
+    function addToCart(name, price) {
+
+        const existingProduct = cart.find(
+            item => item.name === name
+        );
+
+        if (existingProduct) {
+
+            existingProduct.quantity++;
+
+        } else {
+
+            cart.push({
+                name: name,
+                price: price,
+                quantity: 1
+            });
+
+        }
+
+        updateCart();
+
+        openCart();
+    }
+
+
+    /* ATUALIZAR CARRINHO */
+
+    function updateCart() {
+
+        const container =
+            document.getElementById("cart-items");
+
+        const count =
+            document.getElementById("cart-count");
+
+        const totalElement =
+            document.getElementById("total");
+
+
+        if (cart.length === 0) {
+
+            container.innerHTML =
+                '<p class="empty">Seu carrinho está vazio.</p>';
+
+        } else {
+
+            container.innerHTML = "";
+
+            cart.forEach((item, index) => {
+
+                const div =
+                    document.createElement("div");
+
+                div.className = "cart-item";
+
+                div.innerHTML = `
+
+                    <div class="cart-item-top">
+
+                        <strong>${item.name}</strong>
+
+                        <span>
+                            R$ ${(item.price * item.quantity)
+                                .toFixed(2)
+                                .replace(".", ",")}
+                        </span>
+
+                    </div>
+
+                    <div class="quantity">
+
+                        <button onclick="changeQuantity(${index}, -1)">
+                            −
+                        </button>
+
+                        <span>${item.quantity}</span>
+
+                        <button onclick="changeQuantity(${index}, 1)">
+                            +
+                        </button>
+
+                    </div>
+
+                `;
+
+                container.appendChild(div);
+
+            });
+
+        }
+
+
+        let total = 0;
+        let itemCount = 0;
+
+
+        cart.forEach(item => {
+
+            total += item.price * item.quantity;
+
+            itemCount += item.quantity;
+
+        });
+
+
+        count.textContent = itemCount;
+
+        totalElement.textContent =
+            total.toFixed(2).replace(".", ",");
+    }
+
+
+    /* ALTERAR QUANTIDADE */
+
+    function changeQuantity(index, amount) {
+
+        cart[index].quantity += amount;
+
+
+        if (cart[index].quantity <= 0) {
+
+            cart.splice(index, 1);
+
+        }
+
+
+        updateCart();
+    }
+
+
+    /* ABRIR CARRINHO */
+
+    function openCart() {
+
+        document
+            .getElementById("cart")
+            .classList.add("open");
+
+    }
+
+
+    /* FECHAR CARRINHO */
+
+    function closeCart() {
+
+        document
+            .getElementById("cart")
+            .classList.remove("open");
+
+    }
+
+
+    /* FILTRAR CATEGORIAS */
+
+    function filterCategory(category, button) {
+
+        const products =
+            document.querySelectorAll(".product");
+
+
+        document
+            .querySelectorAll(".category")
+            .forEach(btn => {
+
+                btn.classList.remove("active");
+
+            });
+
+
+        button.classList.add("active");
+
+
+        products.forEach(product => {
+
+            if (
+                category === "todos" ||
+                product.dataset.category === category
+            ) {
+
+                product.style.display = "block";
+
+            } else {
+
+                product.style.display = "none";
+
+            }
+
+        });
+
+    }
+
+
+    /* PESQUISAR */
+
+    function searchProducts() {
+
+        const search =
+            document
+                .getElementById("search")
+                .value
+                .toLowerCase();
+
+
+        const products =
+            document.querySelectorAll(".product");
+
+
+        products.forEach(product => {
+
+            const name =
+                product.dataset.name.toLowerCase();
+
+
+            if (name.includes(search)) {
+
+                product.style.display = "block";
+
+            } else {
+
+                product.style.display = "none";
+
+            }
+
+        });
+
+    }
+
+
+    /* FINALIZAR PEDIDO */
+
+    function finishOrder() {
+
+        if (cart.length === 0) {
+
+            alert("Seu carrinho está vazio!");
+
+            return;
+
+        }
+
+
+        let total = 0;
+
+        cart.forEach(item => {
+
+            total += item.price * item.quantity;
+
+        });
+
+
+        alert(
+            "Pedido realizado com sucesso! 🎉\n\n" +
+            "Total: R$ " +
+            total.toFixed(2).replace(".", ",")
+        );
+
+
+        cart = [];
+
+        updateCart();
+
+        closeCart();
+
+    }
+
+</script>
+
+</body>
+      </html>
